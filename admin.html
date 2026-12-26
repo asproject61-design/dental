@@ -44,13 +44,13 @@
 
         .login-wrap { min-height: 88vh; display: flex; align-items: center; justify-content: center; }
         .login-card {
-            width: 100%; max-width: 480px;
-            background: var(--surface); padding: 34px;
+            width: 100%; max-width: 420px;
+            background: var(--surface); padding: 36px;
             border-radius: 28px; box-shadow: 0 20px 50px rgba(26, 54, 93, 0.12);
             text-align: center;
         }
         .login-card h1 { font-family: 'Outfit', sans-serif; color: var(--primary); font-size: 2rem; margin-bottom: 6px; }
-        .login-card p { color: var(--text-muted); margin-bottom: 22px; font-size: 0.96rem; }
+        .login-card p { color: var(--text-muted); margin-bottom: 24px; font-size: 0.96rem; }
 
         .topbar {
             background: var(--primary); color: white;
@@ -225,50 +225,27 @@
 <body>
 
     <div class="container">
-        <!-- شاشة الربط وتسجيل الدخول بـ GitHub Token -->
+        <!-- شاشة الدخول: مفتاح التوكن فقط -->
         <div id="loginView" class="login-wrap">
             <div class="login-card">
-                <i class="fa-brands fa-github" style="font-size:2.8rem; color:var(--primary); margin-bottom:10px;"></i>
+                <i class="fa-solid fa-tooth" style="font-size:2.6rem; color:var(--accent); margin-bottom:10px;"></i>
                 <h1>Dental Masters</h1>
-                <p>تعديل ملف <code>prices.json</code> مباشرة على GitHub</p>
+                <p>أدخل مفتاح GitHub Token للتحكم بالأسعار والعملة</p>
 
                 <form id="loginForm">
-                    <div class="form-grid">
-                        <div class="field">
-                            <label>اسم حساب GitHub (Owner)</label>
-                            <input type="text" id="ghOwner" dir="ltr" required placeholder="username">
-                        </div>
-                        <div class="field">
-                            <label>اسم المستودع (Repo)</label>
-                            <input type="text" id="ghRepo" dir="ltr" required placeholder="dental-masters">
-                        </div>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="field">
-                            <label>الفرع (Branch)</label>
-                            <input type="text" id="ghBranch" dir="ltr" placeholder="تلقائي (main)">
-                        </div>
-                        <div class="field">
-                            <label>مسار ملف الأسعار</label>
-                            <input type="text" id="ghPath" dir="ltr" required value="prices.json" placeholder="prices.json">
-                            <small>إذا ملفات موقعك داخل مجلد public اكتب: <code>public/prices.json</code></small>
-                        </div>
-                    </div>
-
                     <div class="field">
-                        <label>مفتاح GitHub الشخصي (Token)</label>
+                        <label>مفتاح GitHub (Token)</label>
                         <input type="password" id="ghToken" dir="ltr" required placeholder="github_pat_...">
-                        <small>يُحفظ فقط في متصفحك على هذا الجهاز ولا يُنشر أبداً.</small>
+                        <small>يُحفظ على هذا الجهاز فقط ولا يُنشر أبداً.</small>
                     </div>
 
                     <label class="checkbox-row">
                         <input type="checkbox" id="rememberMe" checked>
-                        تذكّر البيانات على هذا الجهاز
+                        تذكّر المفتاح على هذا الجهاز
                     </label>
 
                     <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
-                        <i class="fa-solid fa-right-to-bracket"></i> اتصال وتحميل الأسعار
+                        <i class="fa-solid fa-right-to-bracket"></i> دخول
                     </button>
                     <div id="loginError" class="error-text"></div>
                 </form>
@@ -297,7 +274,7 @@
 
             <div class="notice">
                 <i class="fa-solid fa-circle-info"></i>
-                عند الضغط على <strong>حفظ</strong> يتم تحديث ملف <code>prices.json</code> فوراً في GitHub، ويظهر التغيير للزوار على موقعك خلال <strong>30 إلى 60 ثانية</strong> تلقائياً.
+                عند الضغط على <strong>حفظ</strong> يتحدّث ملف <code id="pathBadge">prices.json</code> مباشرة في GitHub، ويظهر التغيير على الموقع خلال <strong>30 إلى 60 ثانية</strong> تلقائياً.
             </div>
 
             <!-- إعدادات العملة -->
@@ -364,7 +341,7 @@
                 </div>
 
                 <button id="saveSettingsBtn" class="btn btn-primary">
-                    <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات العملة في GitHub
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات العملة
                 </button>
             </div>
 
@@ -489,7 +466,7 @@
 
                 <div style="display:flex; gap:10px; margin-top:20px;">
                     <button type="submit" class="btn btn-primary" style="flex:2;" id="saveItemBtn">
-                        <i class="fa-solid fa-check"></i> حفظ في GitHub
+                        <i class="fa-solid fa-check"></i> حفظ
                     </button>
                     <button type="button" class="btn btn-outline" style="flex:1;" id="cancelModalBtn">إلغاء</button>
                 </div>
@@ -500,7 +477,12 @@
     <div id="toast" class="toast hidden"></div>
 
     <script>
-        const STORAGE_KEY = "dm_github_cfg_v1";
+        // إعدادات مستودعك المثبّتة
+        const GH_OWNER = "asproject61-design";
+        const GH_REPO = "dental";
+        const GH_BRANCH = "main";
+        const GH_DEFAULT_PATH = "prices.json";
+        const STORAGE_KEY = "dm_gh_token_v2";
 
         const DEFAULT_SETTINGS = {
             currency_mode: "usd",
@@ -556,7 +538,8 @@
             digital: "رقمي وأدلة"
         };
 
-        let gh = { owner: "", repo: "", branch: "main", path: "prices.json", token: "" };
+        let ghToken = "";
+        let activePath = GH_DEFAULT_PATH;
         let fileSha = null;
         let settings = { ...DEFAULT_SETTINGS };
         let items = [];
@@ -583,7 +566,6 @@
             window.__toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3800);
         }
 
-        // ترميز/فك ترميز UTF-8 آمن للغة العربية مع GitHub Base64 API
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
             let bin = "";
@@ -600,7 +582,7 @@
 
         function ghHeaders(withJson = false) {
             const h = {
-                "Authorization": `Bearer ${gh.token}`,
+                "Authorization": `Bearer ${ghToken}`,
                 "Accept": "application/vnd.github+json",
                 "X-GitHub-Api-Version": "2022-11-28"
             };
@@ -608,44 +590,75 @@
             return h;
         }
 
-        function cleanPath(p) {
-            return String(p || "prices.json").trim().replace(/^\/+/, "");
+        function fileApiUrl(path, withRef = false) {
+            const enc = path.split("/").map(encodeURIComponent).join("/");
+            const base = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${enc}`;
+            return withRef ? `${base}?ref=${encodeURIComponent(GH_BRANCH)}&t=${Date.now()}` : base;
+        }
+
+        function updateRepoLabels() {
+            document.getElementById("repoInfoLabel").textContent = `${GH_OWNER}/${GH_REPO} (${GH_BRANCH}) • ${activePath}`;
+            document.getElementById("pathBadge").textContent = activePath;
+        }
+
+        function applyParsedJson(rawBase64) {
+            const parsed = JSON.parse(base64ToUtf8(rawBase64 || ""));
+            settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+            items = Array.isArray(parsed.products)
+                ? parsed.products.slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0))
+                : [];
         }
 
         async function loadFromGitHub() {
-            // التحقق من المستودع وجلب الفرع الافتراضي إن تُرك فارغاً
-            const repoRes = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}?t=${Date.now()}`, {
+            activePath = GH_DEFAULT_PATH;
+
+            const repoRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}?t=${Date.now()}`, {
                 headers: ghHeaders()
             });
-            if (repoRes.status === 401) throw new Error("مفتاح GitHub Token غير صحيح أو منتهي الصلاحية.");
+            if (repoRes.status === 401) throw new Error("المفتاح (Token) غير صحيح أو منتهي الصلاحية.");
             if (repoRes.status === 404) throw new Error("المستودع غير موجود أو الـ Token لا يملك صلاحية الوصول إليه.");
             if (!repoRes.ok) throw new Error(`خطأ من GitHub (${repoRes.status})`);
 
-            const repoData = await repoRes.json();
-            if (!gh.branch) gh.branch = repoData.default_branch || "main";
+            const fileRes = await fetch(fileApiUrl(activePath, true), { headers: ghHeaders() });
 
-            const pathEnc = gh.path.split("/").map(encodeURIComponent).join("/");
-            const fileUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${pathEnc}?ref=${encodeURIComponent(gh.branch)}&t=${Date.now()}`;
-            const fileRes = await fetch(fileUrl, { headers: ghHeaders() });
-
-            if (fileRes.status === 404) {
-                // الملف غير موجود بعد -> نبدأ بالقائمة الافتراضية وسيتم إنشاؤه عند أول حفظ
-                fileSha = null;
-                settings = { ...DEFAULT_SETTINGS };
-                items = DEFAULT_PRODUCTS.map(x => ({ ...x }));
-                showToast("لم يُعثر على prices.json بعد — عند أول حفظ سيتم إنشاؤه تلقائياً.", "");
-            } else if (!fileRes.ok) {
-                throw new Error(`تعذّر قراءة ${gh.path} (${fileRes.status})`);
-            } else {
+            if (fileRes.ok) {
                 const fileJson = await fileRes.json();
                 fileSha = fileJson.sha;
-                const parsed = JSON.parse(base64ToUtf8(fileJson.content || ""));
-                settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
-                items = Array.isArray(parsed.products)
-                    ? parsed.products.slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0))
-                    : [];
+                applyParsedJson(fileJson.content);
+            } else if (fileRes.status === 404) {
+                // كشف تلقائي إذا كان الموقع داخل مجلد public
+                let foundInPublic = false;
+                const pubRes = await fetch(fileApiUrl("public", true), { headers: ghHeaders() });
+                if (pubRes.ok) {
+                    const pubList = await pubRes.json();
+                    if (Array.isArray(pubList)) {
+                        const hasPrices = pubList.some(f => f.name === "prices.json");
+                        const hasHtml = pubList.some(f => f.name === "index.html" || f.name === "labo.html");
+                        if (hasPrices || hasHtml) {
+                            activePath = "public/prices.json";
+                            if (hasPrices) {
+                                const pRes = await fetch(fileApiUrl(activePath, true), { headers: ghHeaders() });
+                                if (pRes.ok) {
+                                    const pJson = await pRes.json();
+                                    fileSha = pJson.sha;
+                                    applyParsedJson(pJson.content);
+                                    foundInPublic = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!foundInPublic) {
+                    fileSha = null;
+                    settings = { ...DEFAULT_SETTINGS };
+                    items = DEFAULT_PRODUCTS.map(x => ({ ...x }));
+                    showToast(`لم يُعثر على ${activePath} بعد — سيتم إنشاؤه عند أول حفظ.`, "");
+                }
+            } else {
+                throw new Error(`تعذّر قراءة ${activePath} (${fileRes.status})`);
             }
 
+            updateRepoLabels();
             populateSettingsForm();
             renderItems();
         }
@@ -653,26 +666,22 @@
         async function saveToGitHub(newSettings, newProducts, commitMessage) {
             const sortedProducts = newProducts.slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
             const payloadObj = { settings: newSettings, products: sortedProducts };
-            const contentBase64 = utf8ToBase64(JSON.stringify(payloadObj, null, 2) + "\n");
-
-            const pathEnc = gh.path.split("/").map(encodeURIComponent).join("/");
-            const url = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${pathEnc}`;
-
             const body = {
                 message: commitMessage,
-                content: contentBase64,
-                branch: gh.branch
+                content: utf8ToBase64(JSON.stringify(payloadObj, null, 2) + "\n"),
+                branch: GH_BRANCH
             };
             if (fileSha) body.sha = fileSha;
 
-            const res = await fetch(url, {
+            const res = await fetch(fileApiUrl(activePath, false), {
                 method: "PUT",
                 headers: ghHeaders(true),
                 body: JSON.stringify(body)
             });
 
             if (res.status === 409) throw new Error("تغيّر الملف من مكان آخر، اضغط 'تحديث' ثم أعد المحاولة.");
-            if (res.status === 403 || res.status === 401) throw new Error("تأكد أن الـ Token يملك صلاحية Contents: Read and write.");
+            if (res.status === 401) throw new Error("المفتاح (Token) غير صحيح أو منتهي الصلاحية.");
+            if (res.status === 403) throw new Error("المفتاح لا يملك صلاحية التعديل (فعّل Contents: Read and write على مستودع dental).");
             if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
                 throw new Error(errData.message || `فشل الحفظ (${res.status})`);
@@ -748,7 +757,7 @@
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...`;
             try {
                 await saveToGitHub(readSettingsForm(), items, "Update currency settings via admin panel");
-                showToast("تم حفظ إعدادات العملة في GitHub ✓ (تظهر خلال 30–60 ثانية)", "success");
+                showToast("تم حفظ إعدادات العملة ✓ (تظهر خلال 30–60 ثانية)", "success");
             } catch (err) {
                 showToast(err.message || "فشل الحفظ", "error");
             } finally {
@@ -822,7 +831,7 @@
                     btn.disabled = true;
                     try {
                         await saveToGitHub(settings, nextProducts, `Delete item: ${btn.dataset.name}`);
-                        showToast("تم حذف العنصر في GitHub ✓", "success");
+                        showToast("تم حذف العنصر ✓", "success");
                     } catch (err) {
                         showToast(err.message || "فشل الحذف", "error");
                         btn.disabled = false;
@@ -853,7 +862,7 @@
             btn.disabled = true;
             try {
                 await loadFromGitHub();
-                showToast("تم تحديث البيانات من GitHub ✓", "success");
+                showToast("تم تحديث البيانات ✓", "success");
             } catch (err) {
                 showToast(err.message || "تعذّر التحديث", "error");
             } finally {
@@ -861,7 +870,6 @@
             }
         });
 
-        // نافذة الإضافة والتعديل
         const itemModal = document.getElementById("itemModal");
         const fIsFree = document.getElementById("fIsFree");
         const fPriceUsd = document.getElementById("fPriceUsd");
@@ -948,8 +956,8 @@
                 closeModal();
                 showToast(
                     editingIndex !== null
-                        ? "تم تعديل العنصر في GitHub ✓ (يظهر خلال 30–60 ثانية)"
-                        : "تمت إضافة العنصر في GitHub ✓ (يظهر خلال 30–60 ثانية)",
+                        ? "تم تعديل العنصر ✓ (يظهر خلال 30–60 ثانية)"
+                        : "تمت إضافة العنصر ✓ (يظهر خلال 30–60 ثانية)",
                     "success"
                 );
             } catch (err) {
@@ -960,20 +968,13 @@
             }
         });
 
-        async function connect(cfg, saveLocal) {
-            gh = {
-                owner: cfg.owner.trim(),
-                repo: cfg.repo.trim(),
-                branch: (cfg.branch || "").trim(),
-                path: cleanPath(cfg.path),
-                token: cfg.token.trim()
-            };
+        async function connectWithToken(token, saveLocal) {
+            ghToken = token.trim();
             await loadFromGitHub();
 
-            if (saveLocal) localStorage.setItem(STORAGE_KEY, JSON.stringify(gh));
+            if (saveLocal) localStorage.setItem(STORAGE_KEY, ghToken);
             else localStorage.removeItem(STORAGE_KEY);
 
-            document.getElementById("repoInfoLabel").textContent = `${gh.owner}/${gh.repo} (${gh.branch}) • ${gh.path}`;
             loginView.classList.add("hidden");
             dashboardView.classList.remove("hidden");
         }
@@ -984,17 +985,15 @@
             const btn = document.getElementById("loginBtn");
             btn.disabled = true;
             const orig = btn.innerHTML;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الاتصال...`;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الدخول...`;
 
             try {
-                await connect({
-                    owner: document.getElementById("ghOwner").value,
-                    repo: document.getElementById("ghRepo").value,
-                    branch: document.getElementById("ghBranch").value,
-                    path: document.getElementById("ghPath").value,
-                    token: document.getElementById("ghToken").value
-                }, document.getElementById("rememberMe").checked);
+                await connectWithToken(
+                    document.getElementById("ghToken").value,
+                    document.getElementById("rememberMe").checked
+                );
             } catch (err) {
+                ghToken = "";
                 loginError.textContent = err.message || "تعذّر الاتصال بـ GitHub";
             } finally {
                 btn.disabled = false;
@@ -1004,29 +1003,21 @@
 
         document.getElementById("logoutBtn").addEventListener("click", () => {
             localStorage.removeItem(STORAGE_KEY);
-            gh.token = "";
+            ghToken = "";
             document.getElementById("ghToken").value = "";
             dashboardView.classList.add("hidden");
             loginView.classList.remove("hidden");
         });
 
-        // دخول تلقائي إذا البيانات محفوظة على نفس الجهاز
-        try {
-            const savedRaw = localStorage.getItem(STORAGE_KEY);
-            if (savedRaw) {
-                const saved = JSON.parse(savedRaw);
-                document.getElementById("ghOwner").value = saved.owner || "";
-                document.getElementById("ghRepo").value = saved.repo || "";
-                document.getElementById("ghBranch").value = saved.branch || "";
-                document.getElementById("ghPath").value = saved.path || "prices.json";
-                document.getElementById("ghToken").value = saved.token || "";
-                if (saved.owner && saved.repo && saved.token) {
-                    connect(saved, true).catch(() => {
-                        loginError.textContent = "تعذّر الدخول التلقائي، تأكد من صلاحية الـ Token.";
-                    });
-                }
-            }
-        } catch (_) {}
+        // دخول تلقائي إذا المفتاح محفوظ على نفس الجهاز
+        const savedToken = localStorage.getItem(STORAGE_KEY);
+        if (savedToken) {
+            document.getElementById("ghToken").value = savedToken;
+            connectWithToken(savedToken, true).catch(() => {
+                localStorage.removeItem(STORAGE_KEY);
+                loginError.textContent = "المفتاح المحفوظ لم يعد صالحاً، يرجى إدخال مفتاح جديد.";
+            });
+        }
     </script>
 </body>
 </html>
