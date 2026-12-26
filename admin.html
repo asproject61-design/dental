@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | Dental Masters</title>
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#E8F0F4">
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            color-scheme: light;
+            --bg-color: #E8F0F4;
+            --surface: rgba(255, 255, 255, 0.94);
+            --primary: #1A365D;
+            --accent: #B8925A;
+            --danger: #C53030;
+            --success: #2F855A;
+            --text-main: #2D3748;
+            --text-muted: #718096;
+            --border: rgba(26, 54, 93, 0.12);
+            --radius: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(184, 146, 90, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(26, 54, 93, 0.08), transparent 25%);
+            background-attachment: fixed;
+        }
+
+        .hidden { display: none !important; }
+        .container { max-width: 1150px; margin: 0 auto; }
+
+        .login-wrap { min-height: 88vh; display: flex; align-items: center; justify-content: center; }
+        .login-card {
+            width: 100%; max-width: 480px;
+            background: var(--surface); padding: 34px;
+            border-radius: 28px; box-shadow: 0 20px 50px rgba(26, 54, 93, 0.12);
+            text-align: center;
+        }
+        .login-card h1 { font-family: 'Outfit', sans-serif; color: var(--primary); font-size: 2rem; margin-bottom: 6px; }
+        .login-card p { color: var(--text-muted); margin-bottom: 22px; font-size: 0.96rem; }
+
+        .topbar {
+            background: var(--primary); color: white;
+            padding: 18px 24px; border-radius: var(--radius);
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+        }
+        .topbar h2 { font-size: 1.35rem; }
+        .topbar span { font-size: 0.88rem; opacity: 0.82; display: block; }
+        .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.9);
+            border-radius: var(--radius); padding: 24px;
+            box-shadow: 0 10px 30px rgba(26, 54, 93, 0.06);
+            margin-bottom: 24px;
+        }
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+        }
+        .panel-header h3 { color: var(--primary); font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+
+        .form-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+        }
+        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; text-align: right; }
+        .field label { font-weight: 700; color: var(--primary); font-size: 0.92rem; }
+        .field small { color: var(--text-muted); font-size: 0.82rem; }
+        .field input, .field select {
+            width: 100%; padding: 12px 14px; border-radius: 12px;
+            border: 1.5px solid var(--border);
+            font-family: 'Tajawal', sans-serif; font-size: 1rem;
+            color: var(--text-main); background: #fff; outline: none;
+        }
+        .field input:focus, .field select:focus { border-color: var(--accent); }
+
+        .currency-modes {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px; margin-bottom: 18px;
+        }
+        .mode-option input { display: none; }
+        .mode-option label {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 16px; border-radius: 16px; border: 2px solid var(--border);
+            background: #fff; cursor: pointer; font-weight: 700;
+            color: var(--text-main); transition: all 0.2s; text-align: center;
+        }
+        .mode-option label i { font-size: 1.3rem; color: var(--accent); }
+        .mode-option input:checked + label {
+            border-color: var(--primary); background: rgba(26, 54, 93, 0.06); color: var(--primary);
+        }
+
+        .preview-box {
+            background: rgba(184, 146, 90, 0.1);
+            border: 1px dashed var(--accent);
+            border-radius: 14px; padding: 12px 18px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+        }
+        .preview-box strong { color: var(--primary); font-family: 'Outfit', 'Tajawal', sans-serif; font-size: 1.2rem; }
+
+        .notice {
+            background: rgba(26, 54, 93, 0.05);
+            border-right: 4px solid var(--accent);
+            padding: 12px 16px; border-radius: 10px;
+            font-size: 0.92rem; color: var(--primary);
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            border: none; border-radius: 12px; padding: 11px 20px;
+            font-family: 'Tajawal', sans-serif; font-size: 0.98rem; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; transition: transform 0.15s, opacity 0.2s; text-decoration: none;
+        }
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-accent { background: var(--accent); color: #fff; }
+        .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
+        .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
+        .btn-danger { background: rgba(197, 48, 48, 0.1); color: var(--danger); }
+        .btn-sm { padding: 8px 12px; font-size: 0.88rem; border-radius: 10px; }
+        .btn-block { width: 100%; }
+
+        .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+
+        .items-list {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 14px;
+        }
+        .item-row {
+            background: #fff; border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .item-info { display: flex; gap: 12px; align-items: center; }
+        .item-icon {
+            width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
+            background: rgba(26, 54, 93, 0.06); color: var(--accent);
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .item-ar { font-weight: 800; color: var(--primary); font-size: 1.05rem; }
+        .item-en { font-family: 'Outfit', sans-serif; color: var(--text-muted); font-size: 0.88rem; }
+        .item-num { font-family: 'Outfit', sans-serif; font-weight: 800; color: var(--text-muted); font-size: 0.9rem; }
+
+        .item-meta {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px;
+        }
+        .badge {
+            font-size: 0.8rem; padding: 4px 10px; border-radius: 20px;
+            background: rgba(26, 54, 93, 0.08); color: var(--primary); font-weight: 700;
+        }
+        .price-summary { font-weight: 800; color: var(--primary); font-size: 1rem; text-align: left; }
+        .price-summary small { display: block; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; }
+        .item-actions { display: flex; gap: 8px; }
+        .item-actions .btn { flex: 1; }
+
+        .modal-backdrop {
+            position: fixed; inset: 0;
+            background: rgba(26, 54, 93, 0.45); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px; z-index: 1000;
+        }
+        .modal {
+            background: #fff; width: 100%; max-width: 520px;
+            max-height: 92vh; overflow-y: auto; border-radius: 24px; padding: 26px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .modal-header h3 { color: var(--primary); }
+
+        .checkbox-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; background: rgba(184, 146, 90, 0.08);
+            border-radius: 12px; margin-bottom: 14px; cursor: pointer;
+            font-weight: 700; color: var(--primary); font-size: 0.94rem;
+        }
+        .checkbox-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+        .icon-picker-row { display: flex; gap: 10px; align-items: center; }
+        .icon-preview {
+            width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px;
+            background: var(--primary); color: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+        }
+
+        .error-text { color: var(--danger); font-size: 0.92rem; margin-top: 10px; font-weight: 600; }
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); color: #fff;
+            padding: 12px 24px; border-radius: 30px; font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 2000;
+            text-align: center; max-width: 92vw;
+        }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .panel, .login-card { padding: 18px; }
+            .items-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- شاشة الربط وتسجيل الدخول بـ GitHub Token -->
+        <div id="loginView" class="login-wrap">
+            <div class="login-card">
+                <i class="fa-brands fa-github" style="font-size:2.8rem; color:var(--primary); margin-bottom:10px;"></i>
+                <h1>Dental Masters</h1>
+                <p>تعديل ملف <code>prices.json</code> مباشرة على GitHub</p>
+
+                <form id="loginForm">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>اسم حساب GitHub (Owner)</label>
+                            <input type="text" id="ghOwner" dir="ltr" required placeholder="username">
+                        </div>
+                        <div class="field">
+                            <label>اسم المستودع (Repo)</label>
+                            <input type="text" id="ghRepo" dir="ltr" required placeholder="dental-masters">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>الفرع (Branch)</label>
+                            <input type="text" id="ghBranch" dir="ltr" placeholder="تلقائي (main)">
+                        </div>
+                        <div class="field">
+                            <label>مسار ملف الأسعار</label>
+                            <input type="text" id="ghPath" dir="ltr" required value="prices.json" placeholder="prices.json">
+                            <small>إذا ملفات موقعك داخل مجلد public اكتب: <code>public/prices.json</code></small>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>مفتاح GitHub الشخصي (Token)</label>
+                        <input type="password" id="ghToken" dir="ltr" required placeholder="github_pat_...">
+                        <small>يُحفظ فقط في متصفحك على هذا الجهاز ولا يُنشر أبداً.</small>
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="rememberMe" checked>
+                        تذكّر البيانات على هذا الجهاز
+                    </label>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+                        <i class="fa-solid fa-right-to-bracket"></i> اتصال وتحميل الأسعار
+                    </button>
+                    <div id="loginError" class="error-text"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- لوحة التحكم -->
+        <div id="dashboardView" class="hidden">
+            <div class="topbar">
+                <div>
+                    <h2>لوحة تحكم Dental Masters</h2>
+                    <span id="repoInfoLabel" dir="ltr"></span>
+                </div>
+                <div class="topbar-actions">
+                    <button id="refreshBtn" class="btn btn-light btn-sm">
+                        <i class="fa-solid fa-rotate"></i> تحديث
+                    </button>
+                    <a href="./" target="_blank" class="btn btn-light btn-sm">
+                        <i class="fa-solid fa-eye"></i> معاينة الموقع
+                    </a>
+                    <button id="logoutBtn" class="btn btn-accent btn-sm">
+                        <i class="fa-solid fa-right-from-bracket"></i> خروج
+                    </button>
+                </div>
+            </div>
+
+            <div class="notice">
+                <i class="fa-solid fa-circle-info"></i>
+                عند الضغط على <strong>حفظ</strong> يتم تحديث ملف <code>prices.json</code> فوراً في GitHub، ويظهر التغيير للزوار على موقعك خلال <strong>30 إلى 60 ثانية</strong> تلقائياً.
+            </div>
+
+            <!-- إعدادات العملة -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-coins"></i> إعدادات العملة وسعر الصرف</h3>
+                </div>
+
+                <div class="currency-modes">
+                    <div class="mode-option">
+                        <input type="radio" name="currencyMode" id="modeUsd" value="usd">
+                        <label for="modeUsd">
+                            <i class="fa-solid fa-dollar-sign"></i>
+                            دولار فقط ($)
+                        </label>
+                    </div>
+                    <div class="mode-option">
+                        <input type="radio" name="currencyMode" id="modeSyp" value="syp">
+                        <label for="modeSyp">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            ليرة سورية فقط (ل.س)
+                        </label>
+                    </div>
+                    <div class="mode-option">
+                        <input type="radio" name="currencyMode" id="modeBoth" value="both">
+                        <label for="modeBoth">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                            الدولار + الليرة معاً
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label>سعر صرف 1 دولار بالليرة السورية</label>
+                        <input type="number" id="exchangeRate" min="0.01" step="any" dir="ltr">
+                    </div>
+                    <div class="field">
+                        <label>تقريب السعر بالليرة</label>
+                        <select id="roundTo">
+                            <option value="1">بدون تقريب</option>
+                            <option value="10">لأقرب 10</option>
+                            <option value="50">لأقرب 50</option>
+                            <option value="100">لأقرب 100</option>
+                            <option value="500">لأقرب 500</option>
+                            <option value="1000">لأقرب 1,000</option>
+                            <option value="5000">لأقرب 5,000</option>
+                            <option value="10000">لأقرب 10,000</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>رمز الليرة الظاهر</label>
+                        <input type="text" id="sypLabel" value="ل.س">
+                    </div>
+                    <div class="field">
+                        <label>رمز الدولار الظاهر</label>
+                        <input type="text" id="usdLabel" value="$" dir="ltr">
+                    </div>
+                </div>
+
+                <div class="preview-box">
+                    <span>معاينة مثال لعنصر سعره الأساسي <strong>10$</strong>:</span>
+                    <strong id="currencyPreview">10$</strong>
+                </div>
+
+                <button id="saveSettingsBtn" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات العملة في GitHub
+                </button>
+            </div>
+
+            <!-- المنتجات -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-list-check"></i> المنتجات والأسعار (<span id="itemsCount">0</span>)</h3>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button id="resetBtn" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-clock-rotate-left"></i> استعادة القائمة الأصلية
+                        </button>
+                        <button id="addItemBtn" class="btn btn-accent">
+                            <i class="fa-solid fa-plus"></i> إضافة عنصر جديد
+                        </button>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="field" style="margin:0; flex:1; min-width:200px;">
+                        <input type="text" id="adminSearch" placeholder="ابحث بالاسم العربي أو الإنجليزي...">
+                    </div>
+                    <div class="field" style="margin:0; min-width:170px;">
+                        <select id="adminCatFilter">
+                            <option value="all">كل التصنيفات</option>
+                            <option value="crowns">تركيبات ثابتة</option>
+                            <option value="implants">زراعة</option>
+                            <option value="removable">متحرك وتقويم</option>
+                            <option value="digital">رقمي وأدلة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="items-list" id="itemsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة / تعديل -->
+    <div id="itemModal" class="modal-backdrop hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">إضافة عنصر جديد</h3>
+                <button type="button" id="closeModalBtn" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="itemForm">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>رقم العرض (الترتيب)</label>
+                        <input type="number" id="fId" min="1" required dir="ltr">
+                    </div>
+                    <div class="field">
+                        <label>التصنيف</label>
+                        <select id="fCat" required>
+                            <option value="crowns">تركيبات ثابتة</option>
+                            <option value="implants">زراعة</option>
+                            <option value="removable">متحرك وتقويم</option>
+                            <option value="digital">رقمي وأدلة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>الاسم بالعربي</label>
+                    <input type="text" id="fAr" required placeholder="مثال: خزف على زيركون">
+                </div>
+
+                <div class="field">
+                    <label>الاسم بالإنجليزي</label>
+                    <input type="text" id="fEn" required dir="ltr" placeholder="e.g. Zr_gc_">
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="fIsFree">
+                    هذا العنصر مجاني (Free)
+                </label>
+
+                <div class="field" id="priceFieldWrap">
+                    <label>السعر الأساسي بالدولار ($)</label>
+                    <input type="number" id="fPriceUsd" min="0" step="any" dir="ltr" placeholder="12">
+                    <small id="modalSypCalc" style="color:var(--accent); font-weight:700;"></small>
+                </div>
+
+                <div class="field">
+                    <label>الأيقونة</label>
+                    <div class="icon-picker-row">
+                        <div class="icon-preview"><i id="fIconPreview" class="fa-solid fa-tooth"></i></div>
+                        <select id="fIcon">
+                            <option value="fa-tooth">سن</option>
+                            <option value="fa-teeth">صف أسنان</option>
+                            <option value="fa-teeth-open">أسنان مفتوحة</option>
+                            <option value="fa-gem">جوهرة / زيركون</option>
+                            <option value="fa-crown">تاج</option>
+                            <option value="fa-screwdriver">زرعة / برغي</option>
+                            <option value="fa-face-smile">ابتسامة / فينير</option>
+                            <option value="fa-wand-magic-sparkles">تصميم ابتسامة</option>
+                            <option value="fa-layer-group">طبقات</option>
+                            <option value="fa-star">نجمة VIP</option>
+                            <option value="fa-puzzle-piece">حشوة</option>
+                            <option value="fa-hourglass-half">مؤقت</option>
+                            <option value="fa-gears">خراطة</option>
+                            <option value="fa-link">قلب / وتد</option>
+                            <option value="fa-grip-lines">بار</option>
+                            <option value="fa-sitemap">فريم</option>
+                            <option value="fa-bezier-curve">تثبيت تقويم</option>
+                            <option value="fa-scissors">قطع لثة</option>
+                            <option value="fa-crosshairs">دليل جراحي</option>
+                            <option value="fa-microscope">دراسة حالة</option>
+                            <option value="fa-print">طباعة</option>
+                            <option value="fa-arrows-left-right">تقويم متحرك</option>
+                            <option value="fa-shapes">جهاز جزئي</option>
+                            <option value="fa-circle">جهاز كامل</option>
+                            <option value="fa-water">جهاز مرن</option>
+                            <option value="fa-shield">فيتاليوم</option>
+                            <option value="fa-cube">دعامة ليزر</option>
+                            <option value="fa-cubes">دعامة تيتانيوم</option>
+                            <option value="fa-camera">تصوير ديجيتال</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button type="submit" class="btn btn-primary" style="flex:2;" id="saveItemBtn">
+                        <i class="fa-solid fa-check"></i> حفظ في GitHub
+                    </button>
+                    <button type="button" class="btn btn-outline" style="flex:1;" id="cancelModalBtn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        const STORAGE_KEY = "dm_github_cfg_v1";
+
+        const DEFAULT_SETTINGS = {
+            currency_mode: "usd",
+            exchange_rate: 10000,
+            syp_label: "ل.س",
+            usd_label: "$",
+            round_to: 1000
+        };
+
+        const DEFAULT_PRODUCTS = [
+            { id: 1, ar: "خزف على معدن", en: "Pfm", price_usd: 8, is_free: false, cat: "crowns", icon: "fa-tooth" },
+            { id: 2, ar: "خزف على زيركون gc", en: "Zr_gc_", price_usd: 12, is_free: false, cat: "crowns", icon: "fa-gem" },
+            { id: 3, ar: "خزف على زيركون e.max", en: "Zr_e.max_", price_usd: 18, is_free: false, cat: "crowns", icon: "fa-gem" },
+            { id: 4, ar: "خزف على معدن فوق زرع", en: "Pfm implant", price_usd: 12, is_free: false, cat: "implants", icon: "fa-screwdriver" },
+            { id: 5, ar: "خزف على زيركون فوق زرع gc", en: "Zr implant_gc_", price_usd: 18, is_free: false, cat: "implants", icon: "fa-screwdriver" },
+            { id: 6, ar: "خزف على زيركون فوق زرع e.max", en: "Zr implant_e.max_", price_usd: 27, is_free: false, cat: "implants", icon: "fa-screwdriver" },
+            { id: 7, ar: "زيركون كامل", en: "Zr full", price_usd: 9, is_free: false, cat: "crowns", icon: "fa-gem" },
+            { id: 8, ar: "زيركون كامل فوق زرع", en: "Zr full implant", price_usd: 13.5, is_free: false, cat: "implants", icon: "fa-screwdriver" },
+            { id: 9, ar: "عدسات فينير", en: "veneer", price_usd: 25, is_free: false, cat: "crowns", icon: "fa-face-smile" },
+            { id: 10, ar: "حشوة مخبرية e.max", en: "Press inlay | onlay", price_usd: 25, is_free: false, cat: "crowns", icon: "fa-puzzle-piece" },
+            { id: 11, ar: "تاج حقن e.max", en: "Press crown | overlay", price_usd: 30, is_free: false, cat: "crowns", icon: "fa-crown" },
+            { id: 12, ar: "زيركون كامل متعدد الطبقات", en: "Zr Multi-layer", price_usd: 15, is_free: false, cat: "crowns", icon: "fa-layer-group" },
+            { id: 13, ar: "خزف e.max على زيركون ألماني", en: "Zr\"Vita\"_e.max_(vip)", price_usd: 40, is_free: false, cat: "crowns", icon: "fa-star" },
+            { id: 14, ar: "تاج مؤقت ريزين", en: "Temporary crown", price_usd: 2, is_free: false, cat: "crowns", icon: "fa-hourglass-half" },
+            { id: 15, ar: "تاج مؤقت خراطة", en: "Pmma crown", price_usd: 4, is_free: false, cat: "crowns", icon: "fa-gears" },
+            { id: 16, ar: "قلب معدني", en: "Post and core liz", price_usd: 4, is_free: false, cat: "crowns", icon: "fa-link" },
+            { id: 17, ar: "قلب زيركون", en: "Post and core zr", price_usd: 6, is_free: false, cat: "crowns", icon: "fa-link" },
+            { id: 18, ar: "بار تيتانيوم", en: "Bar t", price_usd: 180, is_free: false, cat: "implants", icon: "fa-grip-lines" },
+            { id: 19, ar: "بار كروم كوبالت", en: "Bar c", price_usd: 60, is_free: false, cat: "implants", icon: "fa-grip-lines" },
+            { id: 20, ar: "فريم زرع", en: "Structure implant", price_usd: 50, is_free: false, cat: "implants", icon: "fa-sitemap" },
+            { id: 21, ar: "صفائح تبييض", en: "Vacuum", price_usd: 4, is_free: false, cat: "removable", icon: "fa-teeth" },
+            { id: 22, ar: "صفائح رفع عضة", en: "Vacuum", price_usd: 5, is_free: false, cat: "removable", icon: "fa-teeth-open" },
+            { id: 23, ar: "صفائح تثبيت تقويم", en: "Vacuum", price_usd: 6, is_free: false, cat: "removable", icon: "fa-bezier-curve" },
+            { id: 24, ar: "دليل قطع لثة", en: "Gingivectomy guide", price_usd: 40, is_free: false, cat: "digital", icon: "fa-scissors" },
+            { id: 25, ar: "دليل زرع جراحي", en: "Surgical guide", price_usd: 80, is_free: false, cat: "digital", icon: "fa-crosshairs" },
+            { id: 26, ar: "تصميم ابتسامة", en: "dsd", price_usd: 0, is_free: true, cat: "digital", icon: "fa-wand-magic-sparkles" },
+            { id: 27, ar: "دراسة حالة مع مثال", en: "Mockup", price_usd: 12, is_free: false, cat: "digital", icon: "fa-microscope" },
+            { id: 28, ar: "طباعة ريزين", en: "Printer risen", price_usd: 5, is_free: false, cat: "digital", icon: "fa-print" },
+            { id: 29, ar: "جهاز تقويم متحرك", en: "R.o.d", price_usd: 30, is_free: false, cat: "removable", icon: "fa-arrows-left-right" },
+            { id: 30, ar: "جهاز جزئي لدنة", en: "R.p.d", price_usd: 50, is_free: false, cat: "removable", icon: "fa-shapes" },
+            { id: 31, ar: "جهاز كامل لدنة", en: "Full.d", price_usd: 60, is_free: false, cat: "removable", icon: "fa-circle" },
+            { id: 32, ar: "جهاز جزئي مرن", en: "Flexible.d", price_usd: 75, is_free: false, cat: "removable", icon: "fa-water" },
+            { id: 33, ar: "جهاز فيتاليوم", en: "Vitalium.d", price_usd: 100, is_free: false, cat: "removable", icon: "fa-shield" },
+            { id: 34, ar: "دعامة زرع طباعة ليزر", en: "Custom abutment lzr", price_usd: 12, is_free: false, cat: "implants", icon: "fa-cube" },
+            { id: 35, ar: "دعامة زرع خراطة تيتانيوم", en: "Custom abutment t", price_usd: 35, is_free: false, cat: "implants", icon: "fa-cubes" },
+            { id: 36, ar: "تصوير حالة ديجيتال", en: "Intra oral scan", price_usd: 0, is_free: true, cat: "digital", icon: "fa-camera" }
+        ];
+
+        const catNames = {
+            crowns: "تركيبات ثابتة",
+            implants: "زراعة",
+            removable: "متحرك وتقويم",
+            digital: "رقمي وأدلة"
+        };
+
+        let gh = { owner: "", repo: "", branch: "main", path: "prices.json", token: "" };
+        let fileSha = null;
+        let settings = { ...DEFAULT_SETTINGS };
+        let items = [];
+        let editingIndex = null;
+
+        const loginView = document.getElementById("loginView");
+        const dashboardView = document.getElementById("dashboardView");
+        const loginError = document.getElementById("loginError");
+        const toastEl = document.getElementById("toast");
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(msg, type = "") {
+            toastEl.textContent = msg;
+            toastEl.className = `toast ${type}`;
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3800);
+        }
+
+        // ترميز/فك ترميز UTF-8 آمن للغة العربية مع GitHub Base64 API
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = "";
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin);
+        }
+
+        function base64ToUtf8(b64) {
+            const clean = b64.replace(/\s+/g, "");
+            const bin = atob(clean);
+            const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+            return new TextDecoder().decode(bytes);
+        }
+
+        function ghHeaders(withJson = false) {
+            const h = {
+                "Authorization": `Bearer ${gh.token}`,
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28"
+            };
+            if (withJson) h["Content-Type"] = "application/json";
+            return h;
+        }
+
+        function cleanPath(p) {
+            return String(p || "prices.json").trim().replace(/^\/+/, "");
+        }
+
+        async function loadFromGitHub() {
+            // التحقق من المستودع وجلب الفرع الافتراضي إن تُرك فارغاً
+            const repoRes = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}?t=${Date.now()}`, {
+                headers: ghHeaders()
+            });
+            if (repoRes.status === 401) throw new Error("مفتاح GitHub Token غير صحيح أو منتهي الصلاحية.");
+            if (repoRes.status === 404) throw new Error("المستودع غير موجود أو الـ Token لا يملك صلاحية الوصول إليه.");
+            if (!repoRes.ok) throw new Error(`خطأ من GitHub (${repoRes.status})`);
+
+            const repoData = await repoRes.json();
+            if (!gh.branch) gh.branch = repoData.default_branch || "main";
+
+            const pathEnc = gh.path.split("/").map(encodeURIComponent).join("/");
+            const fileUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${pathEnc}?ref=${encodeURIComponent(gh.branch)}&t=${Date.now()}`;
+            const fileRes = await fetch(fileUrl, { headers: ghHeaders() });
+
+            if (fileRes.status === 404) {
+                // الملف غير موجود بعد -> نبدأ بالقائمة الافتراضية وسيتم إنشاؤه عند أول حفظ
+                fileSha = null;
+                settings = { ...DEFAULT_SETTINGS };
+                items = DEFAULT_PRODUCTS.map(x => ({ ...x }));
+                showToast("لم يُعثر على prices.json بعد — عند أول حفظ سيتم إنشاؤه تلقائياً.", "");
+            } else if (!fileRes.ok) {
+                throw new Error(`تعذّر قراءة ${gh.path} (${fileRes.status})`);
+            } else {
+                const fileJson = await fileRes.json();
+                fileSha = fileJson.sha;
+                const parsed = JSON.parse(base64ToUtf8(fileJson.content || ""));
+                settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+                items = Array.isArray(parsed.products)
+                    ? parsed.products.slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0))
+                    : [];
+            }
+
+            populateSettingsForm();
+            renderItems();
+        }
+
+        async function saveToGitHub(newSettings, newProducts, commitMessage) {
+            const sortedProducts = newProducts.slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+            const payloadObj = { settings: newSettings, products: sortedProducts };
+            const contentBase64 = utf8ToBase64(JSON.stringify(payloadObj, null, 2) + "\n");
+
+            const pathEnc = gh.path.split("/").map(encodeURIComponent).join("/");
+            const url = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${pathEnc}`;
+
+            const body = {
+                message: commitMessage,
+                content: contentBase64,
+                branch: gh.branch
+            };
+            if (fileSha) body.sha = fileSha;
+
+            const res = await fetch(url, {
+                method: "PUT",
+                headers: ghHeaders(true),
+                body: JSON.stringify(body)
+            });
+
+            if (res.status === 409) throw new Error("تغيّر الملف من مكان آخر، اضغط 'تحديث' ثم أعد المحاولة.");
+            if (res.status === 403 || res.status === 401) throw new Error("تأكد أن الـ Token يملك صلاحية Contents: Read and write.");
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.message || `فشل الحفظ (${res.status})`);
+            }
+
+            const saved = await res.json();
+            fileSha = saved.content?.sha || fileSha;
+            settings = { ...newSettings };
+            items = sortedProducts;
+            populateSettingsForm();
+            renderItems();
+        }
+
+        function calcSyp(priceUsd, s = settings) {
+            const rate = Number(s.exchange_rate) || 1;
+            const roundTo = Number(s.round_to) || 1;
+            const raw = (Number(priceUsd) || 0) * rate;
+            if (roundTo <= 1) return Math.round(raw);
+            return Math.round(raw / roundTo) * roundTo;
+        }
+
+        function formatUsd(val, label = "$") {
+            const n = Number(val) || 0;
+            return `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}${label}`;
+        }
+
+        function formatSyp(val) {
+            return Number(val).toLocaleString("en-US");
+        }
+
+        function readSettingsForm() {
+            const mode = document.querySelector('input[name="currencyMode"]:checked')?.value || "usd";
+            return {
+                currency_mode: mode,
+                exchange_rate: Math.max(0.01, Number(document.getElementById("exchangeRate").value) || 1),
+                round_to: Number(document.getElementById("roundTo").value) || 1,
+                syp_label: document.getElementById("sypLabel").value.trim() || "ل.س",
+                usd_label: document.getElementById("usdLabel").value.trim() || "$"
+            };
+        }
+
+        function populateSettingsForm() {
+            const radio = document.querySelector(`input[name="currencyMode"][value="${settings.currency_mode}"]`);
+            if (radio) radio.checked = true;
+            document.getElementById("exchangeRate").value = settings.exchange_rate;
+            document.getElementById("roundTo").value = String(settings.round_to || 1);
+            document.getElementById("sypLabel").value = settings.syp_label || "ل.س";
+            document.getElementById("usdLabel").value = settings.usd_label || "$";
+            updateCurrencyPreview();
+        }
+
+        function updateCurrencyPreview() {
+            const s = readSettingsForm();
+            const usd = formatUsd(10, s.usd_label);
+            const syp = `${formatSyp(calcSyp(10, s))} ${s.syp_label}`;
+            const el = document.getElementById("currencyPreview");
+            if (s.currency_mode === "syp") el.textContent = syp;
+            else if (s.currency_mode === "both") el.textContent = `${usd}  |  ${syp}`;
+            else el.textContent = usd;
+        }
+
+        ["exchangeRate", "roundTo", "sypLabel", "usdLabel"].forEach(id => {
+            document.getElementById(id).addEventListener("input", updateCurrencyPreview);
+        });
+        document.querySelectorAll('input[name="currencyMode"]').forEach(r => {
+            r.addEventListener("change", updateCurrencyPreview);
+        });
+
+        document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+            const btn = document.getElementById("saveSettingsBtn");
+            btn.disabled = true;
+            const orig = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...`;
+            try {
+                await saveToGitHub(readSettingsForm(), items, "Update currency settings via admin panel");
+                showToast("تم حفظ إعدادات العملة في GitHub ✓ (تظهر خلال 30–60 ثانية)", "success");
+            } catch (err) {
+                showToast(err.message || "فشل الحفظ", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        });
+
+        function renderItems() {
+            const list = document.getElementById("itemsList");
+            const q = document.getElementById("adminSearch").value.trim().toLowerCase();
+            const cat = document.getElementById("adminCatFilter").value;
+
+            document.getElementById("itemsCount").textContent = items.length;
+
+            const filtered = items
+                .map((it, realIdx) => ({ it, realIdx }))
+                .filter(({ it }) => {
+                    const mCat = cat === "all" || it.cat === cat;
+                    const mQ = (it.ar || "").toLowerCase().includes(q) || (it.en || "").toLowerCase().includes(q);
+                    return mCat && mQ;
+                });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">لا توجد عناصر مطابقة.</p>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(({ it, realIdx }) => {
+                const priceHtml = it.is_free
+                    ? `<span style="color:var(--accent);">Free</span>`
+                    : `${escapeHtml(formatUsd(it.price_usd, settings.usd_label))}<small>${escapeHtml(formatSyp(calcSyp(it.price_usd)))} ${escapeHtml(settings.syp_label)}</small>`;
+
+                return `
+                    <div class="item-row">
+                        <div class="item-top">
+                            <div class="item-info">
+                                <div class="item-icon"><i class="fa-solid ${escapeHtml(it.icon || "fa-tooth")}"></i></div>
+                                <div>
+                                    <div class="item-ar">${escapeHtml(it.ar)}</div>
+                                    <div class="item-en">${escapeHtml(it.en)}</div>
+                                </div>
+                            </div>
+                            <div class="item-num">#${escapeHtml(String(it.id).padStart(2, "0"))}</div>
+                        </div>
+                        <div class="item-meta">
+                            <span class="badge">${escapeHtml(catNames[it.cat] || it.cat)}</span>
+                            <div class="price-summary">${priceHtml}</div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn btn-outline btn-sm" data-edit="${realIdx}">
+                                <i class="fa-solid fa-pen"></i> تعديل
+                            </button>
+                            <button class="btn btn-danger btn-sm" data-del="${realIdx}" data-name="${escapeHtml(it.ar)}">
+                                <i class="fa-solid fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            list.querySelectorAll("[data-edit]").forEach(btn => {
+                btn.addEventListener("click", () => openModal(Number(btn.dataset.edit)));
+            });
+
+            list.querySelectorAll("[data-del]").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const idx = Number(btn.dataset.del);
+                    if (!confirm(`هل أنت متأكد من حذف "${btn.dataset.name}"؟`)) return;
+                    const nextProducts = items.filter((_, i) => i !== idx);
+                    btn.disabled = true;
+                    try {
+                        await saveToGitHub(settings, nextProducts, `Delete item: ${btn.dataset.name}`);
+                        showToast("تم حذف العنصر في GitHub ✓", "success");
+                    } catch (err) {
+                        showToast(err.message || "فشل الحذف", "error");
+                        btn.disabled = false;
+                    }
+                });
+            });
+        }
+
+        document.getElementById("adminSearch").addEventListener("input", renderItems);
+        document.getElementById("adminCatFilter").addEventListener("change", renderItems);
+
+        document.getElementById("resetBtn").addEventListener("click", async () => {
+            if (!confirm("تحذير: سيتم استبدال القائمة الحالية بالقائمة الأصلية (36 عنصر). هل أنت متأكد؟")) return;
+            const btn = document.getElementById("resetBtn");
+            btn.disabled = true;
+            try {
+                await saveToGitHub(settings, DEFAULT_PRODUCTS, "Reset default products list");
+                showToast("تمت استعادة القائمة الأصلية بنجاح ✓", "success");
+            } catch (err) {
+                showToast(err.message || "حدث خطأ", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById("refreshBtn").addEventListener("click", async () => {
+            const btn = document.getElementById("refreshBtn");
+            btn.disabled = true;
+            try {
+                await loadFromGitHub();
+                showToast("تم تحديث البيانات من GitHub ✓", "success");
+            } catch (err) {
+                showToast(err.message || "تعذّر التحديث", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // نافذة الإضافة والتعديل
+        const itemModal = document.getElementById("itemModal");
+        const fIsFree = document.getElementById("fIsFree");
+        const fPriceUsd = document.getElementById("fPriceUsd");
+        const fIcon = document.getElementById("fIcon");
+        const fIconPreview = document.getElementById("fIconPreview");
+        const modalSypCalc = document.getElementById("modalSypCalc");
+
+        function updateModalPriceState() {
+            const free = fIsFree.checked;
+            document.getElementById("priceFieldWrap").style.opacity = free ? "0.4" : "1";
+            fPriceUsd.disabled = free;
+            fPriceUsd.required = !free;
+            modalSypCalc.textContent = free
+                ? ""
+                : `يعادل تقريباً: ${formatSyp(calcSyp(Number(fPriceUsd.value) || 0))} ${settings.syp_label}`;
+        }
+
+        fIsFree.addEventListener("change", updateModalPriceState);
+        fPriceUsd.addEventListener("input", updateModalPriceState);
+        fIcon.addEventListener("change", () => {
+            fIconPreview.className = `fa-solid ${fIcon.value}`;
+        });
+
+        function openModal(idx = null) {
+            editingIndex = idx;
+            const item = idx !== null ? items[idx] : null;
+            document.getElementById("modalTitle").textContent = item ? "تعديل العنصر" : "إضافة عنصر جديد";
+
+            const nextId = items.length > 0 ? Math.max(...items.map(x => Number(x.id) || 0)) + 1 : 1;
+            document.getElementById("fId").value = item ? item.id : nextId;
+            document.getElementById("fCat").value = item ? item.cat : "crowns";
+            document.getElementById("fAr").value = item ? item.ar : "";
+            document.getElementById("fEn").value = item ? item.en : "";
+            fIsFree.checked = item ? Boolean(item.is_free) : false;
+            fPriceUsd.value = item && !item.is_free ? item.price_usd : "";
+
+            const iconVal = item?.icon || "fa-tooth";
+            if (![...fIcon.options].some(o => o.value === iconVal)) {
+                const opt = document.createElement("option");
+                opt.value = iconVal;
+                opt.textContent = iconVal;
+                fIcon.appendChild(opt);
+            }
+            fIcon.value = iconVal;
+            fIconPreview.className = `fa-solid ${iconVal}`;
+
+            updateModalPriceState();
+            itemModal.classList.remove("hidden");
+        }
+
+        function closeModal() { itemModal.classList.add("hidden"); }
+
+        document.getElementById("addItemBtn").addEventListener("click", () => openModal(null));
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+        document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+
+        document.getElementById("itemForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("saveItemBtn");
+            btn.disabled = true;
+            const orig = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...`;
+
+            const isFree = fIsFree.checked;
+            const newItem = {
+                id: Number(document.getElementById("fId").value) || 1,
+                cat: document.getElementById("fCat").value,
+                ar: document.getElementById("fAr").value.trim(),
+                en: document.getElementById("fEn").value.trim(),
+                is_free: isFree,
+                price_usd: isFree ? 0 : Math.max(0, Number(fPriceUsd.value) || 0),
+                icon: fIcon.value
+            };
+
+            const nextProducts = items.slice();
+            const msg = editingIndex !== null
+                ? `Update item: ${newItem.en}`
+                : `Add item: ${newItem.en}`;
+            if (editingIndex !== null) nextProducts[editingIndex] = newItem;
+            else nextProducts.push(newItem);
+
+            try {
+                await saveToGitHub(settings, nextProducts, msg);
+                closeModal();
+                showToast(
+                    editingIndex !== null
+                        ? "تم تعديل العنصر في GitHub ✓ (يظهر خلال 30–60 ثانية)"
+                        : "تمت إضافة العنصر في GitHub ✓ (يظهر خلال 30–60 ثانية)",
+                    "success"
+                );
+            } catch (err) {
+                showToast(err.message || "فشل الحفظ", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        });
+
+        async function connect(cfg, saveLocal) {
+            gh = {
+                owner: cfg.owner.trim(),
+                repo: cfg.repo.trim(),
+                branch: (cfg.branch || "").trim(),
+                path: cleanPath(cfg.path),
+                token: cfg.token.trim()
+            };
+            await loadFromGitHub();
+
+            if (saveLocal) localStorage.setItem(STORAGE_KEY, JSON.stringify(gh));
+            else localStorage.removeItem(STORAGE_KEY);
+
+            document.getElementById("repoInfoLabel").textContent = `${gh.owner}/${gh.repo} (${gh.branch}) • ${gh.path}`;
+            loginView.classList.add("hidden");
+            dashboardView.classList.remove("hidden");
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            loginError.textContent = "";
+            const btn = document.getElementById("loginBtn");
+            btn.disabled = true;
+            const orig = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الاتصال...`;
+
+            try {
+                await connect({
+                    owner: document.getElementById("ghOwner").value,
+                    repo: document.getElementById("ghRepo").value,
+                    branch: document.getElementById("ghBranch").value,
+                    path: document.getElementById("ghPath").value,
+                    token: document.getElementById("ghToken").value
+                }, document.getElementById("rememberMe").checked);
+            } catch (err) {
+                loginError.textContent = err.message || "تعذّر الاتصال بـ GitHub";
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.removeItem(STORAGE_KEY);
+            gh.token = "";
+            document.getElementById("ghToken").value = "";
+            dashboardView.classList.add("hidden");
+            loginView.classList.remove("hidden");
+        });
+
+        // دخول تلقائي إذا البيانات محفوظة على نفس الجهاز
+        try {
+            const savedRaw = localStorage.getItem(STORAGE_KEY);
+            if (savedRaw) {
+                const saved = JSON.parse(savedRaw);
+                document.getElementById("ghOwner").value = saved.owner || "";
+                document.getElementById("ghRepo").value = saved.repo || "";
+                document.getElementById("ghBranch").value = saved.branch || "";
+                document.getElementById("ghPath").value = saved.path || "prices.json";
+                document.getElementById("ghToken").value = saved.token || "";
+                if (saved.owner && saved.repo && saved.token) {
+                    connect(saved, true).catch(() => {
+                        loginError.textContent = "تعذّر الدخول التلقائي، تأكد من صلاحية الـ Token.";
+                    });
+                }
+            }
+        } catch (_) {}
+    </script>
+</body>
+</html>
