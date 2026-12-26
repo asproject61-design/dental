@@ -2,7 +2,7 @@
   "settings": {
     "currency_mode": "syp",
     "exchange_rate": 150,
-    "round_to": 1000,
+    "round_to": 1,
     "syp_label": "ل.س",
     "usd_label": "$"
   },
