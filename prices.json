@@ -3,7 +3,7 @@
     "currency_mode": "syp",
     "exchange_rate": 150,
     "round_to": 1,
-    "syp_label": "ل.س",
+    "syp_label": "ل.س.ج",
     "usd_label": "$"
   },
   "products": [
